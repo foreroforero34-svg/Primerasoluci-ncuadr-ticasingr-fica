@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Solución de Ecuaciones Cuadráticas</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
             margin: 0;
@@ -28,6 +29,7 @@
             padding: 20px 0;
             transition: all 0.3s;
             box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
         }
 
         .logo {
@@ -98,7 +100,7 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1200px;
             margin: 0 auto;
             background-color: white;
             border-radius: 10px;
@@ -328,6 +330,108 @@
             margin-top: 20px;
         }
 
+        /* Gráfica */
+        .grafica-container {
+            margin-top: 40px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .grafica-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .grafica-control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .grafica-control-group label {
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .rango-inputs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .rango-inputs input {
+            flex: 1;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .grafica-btn {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 5px;
+        }
+
+        .grafica-btn:hover {
+            background-color: #3498db;
+        }
+
+        .canvas-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        .puntos-interes {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .puntos-interes h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .punto {
+            display: inline-block;
+            margin-right: 15px;
+            padding: 5px 10px;
+            border-radius: 3px;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .punto.raiz {
+            background-color: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .punto.vertice {
+            background-color: #e8f4fc;
+            color: #3498db;
+        }
+
+        .punto.corte-y {
+            background-color: #fff3cd;
+            color: #f39c12;
+        }
+
         /* Explicación */
         .explicacion {
             background-color: #f8f9fa;
@@ -363,6 +467,12 @@
         }
 
         /* Responsive */
+        @media (max-width: 1024px) {
+            .grafica-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (max-width: 768px) {
             body {
                 flex-direction: column;
@@ -398,6 +508,10 @@
                 width: 100%;
                 max-width: 300px;
             }
+            
+            .canvas-container {
+                height: 300px;
+            }
         }
     </style>
 </head>
@@ -410,6 +524,7 @@
         </div>
         <ul class="menu">
             <li class="active" data-section="calcular"><i class="fas fa-calculator"></i> Calcular Soluciones</li>
+            <li data-section="grafica"><i class="fas fa-chart-line"></i> Gráfica de la Parábola</li>
             <li data-section="explicacion"><i class="fas fa-info-circle"></i> Explicación del Método</li>
             <li data-section="acerca"><i class="fas fa-question-circle"></i> Acerca de</li>
         </ul>
@@ -508,20 +623,68 @@
                     <!-- Mensaje para soluciones complejas -->
                 </div>
             </div>
+        </div>
+
+        <!-- Sección de gráfica -->
+        <div class="container section" id="grafica">
+            <h2><i class="fas fa-chart-line"></i> Gráfica de la Parábola</h2>
+            
+            <p>Visualice la gráfica de la ecuación cuadrática: <strong id="ecuacionGrafica">x² - 3x + 2 = 0</strong></p>
+            
+            <div class="grafica-controls">
+                <div class="grafica-control-group">
+                    <label>Rango del eje X:</label>
+                    <div class="rango-inputs">
+                        <input type="number" id="xMin" placeholder="Mínimo" value="-5" step="any">
+                        <input type="number" id="xMax" placeholder="Máximo" value="5" step="any">
+                    </div>
+                </div>
+                
+                <div class="grafica-control-group">
+                    <label>Rango del eje Y:</label>
+                    <div class="rango-inputs">
+                        <input type="number" id="yMin" placeholder="Mínimo" value="-5" step="any">
+                        <input type="number" id="yMax" placeholder="Máximo" value="10" step="any">
+                    </div>
+                </div>
+                
+                <div class="grafica-control-group">
+                    <label>Densidad de puntos:</label>
+                    <div class="rango-inputs">
+                        <input type="number" id="puntos" placeholder="Número de puntos" value="100" min="20" max="500">
+                    </div>
+                </div>
+                
+                <div class="grafica-control-group">
+                    <label>Actualizar gráfica:</label>
+                    <button class="grafica-btn" id="actualizarGrafica">
+                        <i class="fas fa-sync-alt"></i> Actualizar Gráfica
+                    </button>
+                </div>
+            </div>
+            
+            <div class="canvas-container">
+                <canvas id="graficaParabola"></canvas>
+            </div>
+            
+            <div class="puntos-interes">
+                <h4>Puntos de interés:</h4>
+                <div id="puntosInteres">
+                    <!-- Puntos de interés se mostrarán aquí -->
+                </div>
+            </div>
             
             <div class="explicacion">
-                <h3><i class="fas fa-lightbulb"></i> ¿Cómo funciona?</h3>
-                <p>Para resolver una ecuación cuadrática de la forma <strong>ax² + bx + c = 0</strong>, se utiliza la fórmula:</p>
-                <div class="formula">x = [-b ± √(b² - 4ac)] / (2a)</div>
-                <p>El valor <strong>D = b² - 4ac</strong> se llama <em>discriminante</em> y determina el tipo de soluciones:</p>
+                <h3><i class="fas fa-lightbulb"></i> Interpretación de la gráfica</h3>
+                <p>La gráfica de una ecuación cuadrática es una <strong>parábola</strong>. Sus características dependen del coeficiente <strong>a</strong>:</p>
                 <ul class="pasos">
-                    <li><strong>D > 0:</strong> Dos soluciones reales diferentes</li>
-                    <li><strong>D = 0:</strong> Una solución real doble</li>
-                    <li><strong>D < 0:</strong> Dos soluciones complejas conjugadas</li>
+                    <li><strong>a > 0:</strong> Parábola que abre hacia arriba (cóncava)</li>
+                    <li><strong>a < 0:</strong> Parábola que abre hacia abajo (convexa)</li>
+                    <li>Las <strong>raíces</strong> son los puntos donde la parábola cruza el eje X (y = 0)</li>
+                    <li>El <strong>vértice</strong> es el punto máximo o mínimo de la parábola</li>
+                    <li>El <strong>corte con el eje Y</strong> ocurre cuando x = 0 (punto (0, c))</li>
                 </ul>
-                <p class="decimal-info" style="text-align: center; margin-top: 15px;">
-                    <i class="fas fa-info-circle"></i> Use los botones +/- para ajustar el número de decimales mostrados en las soluciones.
-                </p>
+                <p>Use los controles para ajustar los rangos de los ejes y visualizar mejor la parábola.</p>
             </div>
         </div>
 
@@ -562,23 +725,22 @@
                 </div>
             </div>
             
-            <h3>Control de decimales</h3>
-            <p>La aplicación permite ajustar la precisión de los resultados con controles de decimales:</p>
+            <h3>Interpretación gráfica</h3>
+            <p>La gráfica de una ecuación cuadrática es una parábola. La posición de la parábola respecto al eje X determina las soluciones:</p>
             <ul class="pasos">
-                <li>Use los botones <strong>+</strong> y <strong>-</strong> para aumentar o disminuir el número de decimales</li>
-                <li>Puede ajustar la precisión de forma global o individual para cada solución</li>
-                <li>El rango permitido es de 0 a 10 decimales</li>
-                <li>Los cambios se aplican inmediatamente a los resultados mostrados</li>
+                <li><strong>D > 0:</strong> La parábola corta el eje X en dos puntos distintos</li>
+                <li><strong>D = 0:</strong> La parábola toca el eje X en un solo punto (tangente)</li>
+                <li><strong>D < 0:</strong> La parábola no corta el eje X</li>
             </ul>
             
-            <h3>Ejemplo paso a paso</h3>
-            <p>Para la ecuación: <strong>2x² - 4x - 6 = 0</strong></p>
-            <ol class="pasos">
-                <li>Identificamos los coeficientes: a = 2, b = -4, c = -6</li>
-                <li>Calculamos el discriminante: D = (-4)² - 4(2)(-6) = 16 + 48 = 64</li>
-                <li>Aplicamos la fórmula: x = [4 ± √64] / (2*2) = [4 ± 8] / 4</li>
-                <li>Calculamos las dos soluciones: x₁ = (4 + 8)/4 = 3, x₂ = (4 - 8)/4 = -1</li>
-            </ol>
+            <h3>Control de decimales y gráfica</h3>
+            <p>La aplicación incluye características avanzadas:</p>
+            <ul class="pasos">
+                <li>Ajuste de decimales para mayor precisión en los resultados</li>
+                <li>Visualización gráfica de la parábola con controles de zoom</li>
+                <li>Identificación automática de puntos clave (raíces, vértice, corte con eje Y)</li>
+                <li>Interfaz intuitiva y responsiva</li>
+            </ul>
         </div>
 
         <!-- Sección acerca de -->
@@ -593,6 +755,7 @@
                 <li>Identifica cuando las soluciones son complejas (D < 0)</li>
                 <li>Muestra el discriminante y su interpretación</li>
                 <li><strong>Control de decimales</strong>: permite ajustar la precisión de los resultados</li>
+                <li><strong>Gráfica interactiva</strong>: visualiza la parábola con controles de zoom</li>
                 <li>Interfaz intuitiva con menú lateral</li>
                 <li>Totalmente responsiva para diferentes dispositivos</li>
             </ul>
@@ -613,6 +776,11 @@
                     <h4><i class="fab fa-js"></i> JavaScript</h4>
                     <p>Lógica de cálculo</p>
                 </div>
+                
+                <div class="solucion-item">
+                    <h4><i class="fas fa-chart-line"></i> Chart.js</h4>
+                    <p>Gráficos interactivos</p>
+                </div>
             </div>
             
             <div class="explicacion">
@@ -631,10 +799,6 @@ x= (-b+D**0.5)/(2*a)<br>
 y= (-b-D**0.5)/(2*a)<br>
 print(f"La raíz de la ecuación es x: {x:.3}")
                 </div>
-                <p class="decimal-info" style="text-align: center; margin-top: 15px;">
-                    <i class="fas fa-info-circle"></i> En la versión Python, la precisión se fija en 3 decimales con <code>:.3</code>. 
-                    Nuestra aplicación web permite ajustar este valor dinámicamente.
-                </p>
             </div>
         </div>
     </div>
@@ -645,6 +809,8 @@ print(f"La raíz de la ecuación es x: {x:.3}")
         let decimalesSolucion1 = 3;
         let decimalesSolucion2 = 3;
         let ultimoResultado = {};
+        let grafica = null;
+        let puntosInteres = [];
 
         // Navegación del menú lateral
         const menuItems = document.querySelectorAll('.menu li');
@@ -662,6 +828,11 @@ print(f"La raíz de la ecuación es x: {x:.3}")
                 // Mostrar la sección correspondiente
                 const sectionId = item.getAttribute('data-section');
                 document.getElementById(sectionId).classList.add('active');
+                
+                // Si se selecciona la gráfica, actualizarla
+                if (sectionId === 'grafica') {
+                    actualizarGrafica();
+                }
             });
         });
         
@@ -699,6 +870,10 @@ print(f"La raíz de la ecuación es x: {x:.3}")
             const c = ultimoResultado.c;
             const D = ultimoResultado.D;
             
+            // Actualizar ecuación en la sección de gráfica
+            document.getElementById('ecuacionGrafica').innerHTML = 
+                `${a !== 1 ? a : ''}${a !== 1 ? '' : ''}x² ${b >= 0 ? '+' : ''}${b}x ${c >= 0 ? '+' : ''}${c} = 0`;
+            
             // Mostrar información del discriminante
             const discriminanteInfo = document.getElementById('discriminanteInfo');
             discriminanteInfo.innerHTML = `Discriminante: D = b² - 4ac = ${b}² - 4·${a}·${c} = <strong>${formatearNumero(D, decimalesGlobal)}</strong>`;
@@ -712,6 +887,18 @@ print(f"La raíz de la ecuación es x: {x:.3}")
                 // Calcular soluciones
                 const x1 = (-b + Math.sqrt(D)) / (2 * a);
                 const x2 = (-b - Math.sqrt(D)) / (2 * a);
+                
+                // Actualizar puntos de interés para la gráfica
+                const verticeX = -b / (2 * a);
+                const verticeY = a * verticeX * verticeX + b * verticeX + c;
+                const corteY = c;
+                
+                puntosInteres = [
+                    { x: x1, y: 0, tipo: 'raiz', nombre: 'Raíz x₁' },
+                    { x: x2, y: 0, tipo: 'raiz', nombre: 'Raíz x₂' },
+                    { x: verticeX, y: verticeY, tipo: 'vertice', nombre: 'Vértice' },
+                    { x: 0, y: corteY, tipo: 'corte-y', nombre: 'Corte con Y' }
+                ];
                 
                 // Mostrar soluciones con la precisión correspondiente
                 document.getElementById('solucion1').textContent = formatearNumero(x1, decimalesSolucion1);
@@ -727,6 +914,17 @@ print(f"La raíz de la ecuación es x: {x:.3}")
                 
                 // Calcular solución
                 const x = -b / (2 * a);
+                
+                // Actualizar puntos de interés para la gráfica
+                const verticeX = -b / (2 * a);
+                const verticeY = a * verticeX * verticeX + b * verticeX + c;
+                const corteY = c;
+                
+                puntosInteres = [
+                    { x: x, y: 0, tipo: 'raiz', nombre: 'Raíz doble' },
+                    { x: verticeX, y: verticeY, tipo: 'vertice', nombre: 'Vértice' },
+                    { x: 0, y: corteY, tipo: 'corte-y', nombre: 'Corte con Y' }
+                ];
                 
                 // Mostrar solución con la precisión correspondiente
                 document.getElementById('solucion1').textContent = formatearNumero(x, decimalesSolucion1);
@@ -744,105 +942,7 @@ print(f"La raíz de la ecuación es x: {x:.3}")
                 const parteReal = (-b) / (2 * a);
                 const parteImaginaria = Math.sqrt(-D) / (2 * a);
                 
-                // Mostrar soluciones complejas con la precisión global
-                const solucionCompleja = document.getElementById('solucionCompleja');
-                solucionCompleja.innerHTML = `
-                    <p>La solución es compleja</p>
-                    <p>x₁ = ${formatearNumero(parteReal, decimalesGlobal)} + ${formatearNumero(parteImaginaria, decimalesGlobal)}i</p>
-                    <p>x₂ = ${formatearNumero(parteReal, decimalesGlobal)} - ${formatearNumero(parteImaginaria, decimalesGlobal)}i</p>
-                `;
-                solucionCompleja.style.display = 'block';
-                document.getElementById('solucionesReales').style.display = 'none';
-            }
-        }
-        
-        // Función para calcular las soluciones de la ecuación cuadrática
-        function calcularSoluciones() {
-            // Obtener coeficientes del formulario
-            const a = parseFloat(document.getElementById('coefA').value) || 1;
-            const b = parseFloat(document.getElementById('coefB').value) || 0;
-            const c = parseFloat(document.getElementById('coefC').value) || 0;
-            
-            // Calcular discriminante
-            const D = (b * b) - (4 * a * c);
-            
-            // Guardar resultados para recalcular con diferentes precisiones
-            ultimoResultado = { a, b, c, D };
-            
-            // Mostrar el resultado
-            const resultadoDiv = document.getElementById('resultado');
-            resultadoDiv.classList.add('active');
-            
-            // Recalcular con la precisión actual
-            recalcularConPrecision();
-        }
-        
-        // Asignar eventos a los botones de decimales globales
-        document.getElementById('increaseDecimal').addEventListener('click', () => {
-            if (decimalesGlobal < 10) {
-                decimalesGlobal++;
-                // Sincronizar controles individuales si están iguales
-                if (decimalesSolucion1 === decimalesGlobal - 1) decimalesSolucion1 = decimalesGlobal;
-                if (decimalesSolucion2 === decimalesGlobal - 1) decimalesSolucion2 = decimalesGlobal;
-                actualizarControlesDecimales();
-                recalcularConPrecision();
-            }
-        });
-        
-        document.getElementById('decreaseDecimal').addEventListener('click', () => {
-            if (decimalesGlobal > 0) {
-                decimalesGlobal--;
-                // Sincronizar controles individuales si están iguales
-                if (decimalesSolucion1 === decimalesGlobal + 1) decimalesSolucion1 = decimalesGlobal;
-                if (decimalesSolucion2 === decimalesGlobal + 1) decimalesSolucion2 = decimalesGlobal;
-                actualizarControlesDecimales();
-                recalcularConPrecision();
-            }
-        });
-        
-        // Asignar eventos a los botones de decimales individuales (delegación de eventos)
-        document.addEventListener('click', (e) => {
-            if (e.target.closest('.decimal-btn[data-target]')) {
-                const btn = e.target.closest('.decimal-btn[data-target]');
-                const target = btn.getAttribute('data-target');
-                const action = btn.getAttribute('data-action');
-                
-                if (target === 'solucion1') {
-                    if (action === 'increase' && decimalesSolucion1 < 10) {
-                        decimalesSolucion1++;
-                    } else if (action === 'decrease' && decimalesSolucion1 > 0) {
-                        decimalesSolucion1--;
-                    }
-                } else if (target === 'solucion2') {
-                    if (action === 'increase' && decimalesSolucion2 < 10) {
-                        decimalesSolucion2++;
-                    } else if (action === 'decrease' && decimalesSolucion2 > 0) {
-                        decimalesSolucion2--;
-                    }
-                }
-                
-                actualizarControlesDecimales();
-                recalcularConPrecision();
-            }
-        });
-        
-        // Asignar evento al botón de calcular
-        document.getElementById('calcularBtn').addEventListener('click', calcularSoluciones);
-        
-        // Calcular automáticamente con los valores por defecto al cargar la página
-        window.addEventListener('DOMContentLoaded', () => {
-            actualizarControlesDecimales();
-            calcularSoluciones();
-        });
-        
-        // Permitir calcular presionando Enter en cualquier campo
-        document.querySelectorAll('input').forEach(input => {
-            input.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    calcularSoluciones();
-                }
-            });
-        });
-    </script>
-</body>
-</html>
+                // Actualizar puntos de interés para la gráfica (solo vértice y corte con Y)
+                const verticeX = -b / (2 * a);
+                const verticeY = a * verticeX * verticeX + b * verticeX + c;
+                const corteY = c;
