@@ -245,6 +245,7 @@
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
             min-width: 200px;
             margin: 10px;
+            position: relative;
         }
 
         .solucion-item h4 {
@@ -256,6 +257,64 @@
             font-size: 24px;
             font-weight: bold;
             color: #3498db;
+            margin-bottom: 15px;
+            min-height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Controles de decimales */
+        .decimal-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .decimal-label {
+            margin-right: 10px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .decimal-btn {
+            background-color: #e0e0e0;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.2s;
+        }
+
+        .decimal-btn:hover {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .decimal-display {
+            margin: 0 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .decimal-info {
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+            text-align: center;
         }
 
         .compleja {
@@ -329,6 +388,16 @@
             .coeficientes {
                 grid-template-columns: 1fr;
             }
+            
+            .solucion {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .solucion-item {
+                width: 100%;
+                max-width: 300px;
+            }
         }
     </style>
 </head>
@@ -389,15 +458,48 @@
                     <!-- Información del discriminante se mostrará aquí -->
                 </div>
                 
+                <!-- Controles de decimales globales -->
+                <div class="decimal-controls" style="justify-content: flex-start; margin-bottom: 20px;">
+                    <span class="decimal-label">Precisión decimal:</span>
+                    <button class="decimal-btn" id="decreaseDecimal">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <span class="decimal-display" id="decimalDisplay">3</span>
+                    <button class="decimal-btn" id="increaseDecimal">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <span class="decimal-info" style="margin-left: 15px;">(Decimales: 0-10)</span>
+                </div>
+                
                 <div id="solucionesReales">
                     <div class="solucion">
                         <div class="solucion-item">
                             <h4>Solución x₁</h4>
                             <div class="valor" id="solucion1">0.000</div>
+                            <div class="decimal-controls">
+                                <span class="decimal-label">Precisión:</span>
+                                <button class="decimal-btn" data-target="solucion1" data-action="decrease">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span class="decimal-display" data-target="solucion1">3</span>
+                                <button class="decimal-btn" data-target="solucion1" data-action="increase">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="solucion-item">
                             <h4>Solución x₂</h4>
                             <div class="valor" id="solucion2">0.000</div>
+                            <div class="decimal-controls">
+                                <span class="decimal-label">Precisión:</span>
+                                <button class="decimal-btn" data-target="solucion2" data-action="decrease">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span class="decimal-display" data-target="solucion2">3</span>
+                                <button class="decimal-btn" data-target="solucion2" data-action="increase">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -417,6 +519,9 @@
                     <li><strong>D = 0:</strong> Una solución real doble</li>
                     <li><strong>D < 0:</strong> Dos soluciones complejas conjugadas</li>
                 </ul>
+                <p class="decimal-info" style="text-align: center; margin-top: 15px;">
+                    <i class="fas fa-info-circle"></i> Use los botones +/- para ajustar el número de decimales mostrados en las soluciones.
+                </p>
             </div>
         </div>
 
@@ -457,6 +562,15 @@
                 </div>
             </div>
             
+            <h3>Control de decimales</h3>
+            <p>La aplicación permite ajustar la precisión de los resultados con controles de decimales:</p>
+            <ul class="pasos">
+                <li>Use los botones <strong>+</strong> y <strong>-</strong> para aumentar o disminuir el número de decimales</li>
+                <li>Puede ajustar la precisión de forma global o individual para cada solución</li>
+                <li>El rango permitido es de 0 a 10 decimales</li>
+                <li>Los cambios se aplican inmediatamente a los resultados mostrados</li>
+            </ul>
+            
             <h3>Ejemplo paso a paso</h3>
             <p>Para la ecuación: <strong>2x² - 4x - 6 = 0</strong></p>
             <ol class="pasos">
@@ -478,6 +592,7 @@
                 <li>Calcula soluciones reales para D ≥ 0</li>
                 <li>Identifica cuando las soluciones son complejas (D < 0)</li>
                 <li>Muestra el discriminante y su interpretación</li>
+                <li><strong>Control de decimales</strong>: permite ajustar la precisión de los resultados</li>
                 <li>Interfaz intuitiva con menú lateral</li>
                 <li>Totalmente responsiva para diferentes dispositivos</li>
             </ul>
@@ -516,11 +631,21 @@ x= (-b+D**0.5)/(2*a)<br>
 y= (-b-D**0.5)/(2*a)<br>
 print(f"La raíz de la ecuación es x: {x:.3}")
                 </div>
+                <p class="decimal-info" style="text-align: center; margin-top: 15px;">
+                    <i class="fas fa-info-circle"></i> En la versión Python, la precisión se fija en 3 decimales con <code>:.3</code>. 
+                    Nuestra aplicación web permite ajustar este valor dinámicamente.
+                </p>
             </div>
         </div>
     </div>
 
     <script>
+        // Variables globales
+        let decimalesGlobal = 3;
+        let decimalesSolucion1 = 3;
+        let decimalesSolucion2 = 3;
+        let ultimoResultado = {};
+
         // Navegación del menú lateral
         const menuItems = document.querySelectorAll('.menu li');
         const sections = document.querySelectorAll('.section');
@@ -540,27 +665,43 @@ print(f"La raíz de la ecuación es x: {x:.3}")
             });
         });
         
-        // Función para calcular las soluciones de la ecuación cuadrática
-        function calcularSoluciones() {
-            // Obtener coeficientes del formulario
-            const a = parseFloat(document.getElementById('coefA').value) || 1;
-            const b = parseFloat(document.getElementById('coefB').value) || 0;
-            const c = parseFloat(document.getElementById('coefC').value) || 0;
+        // Función para formatear números con la cantidad de decimales especificada
+        function formatearNumero(num, decimales) {
+            if (decimales < 0) decimales = 0;
+            if (decimales > 10) decimales = 10;
             
-            // Calcular discriminante
-            const D = (b * b) - (4 * a * c);
+            // Si el número es muy pequeño, usar notación científica
+            if (Math.abs(num) < 0.0001 && num !== 0) {
+                return num.toExponential(decimales);
+            }
             
-            // Mostrar el resultado
-            const resultadoDiv = document.getElementById('resultado');
-            resultadoDiv.classList.add('active');
+            // Redondear y formatear con la cantidad de decimales especificada
+            return num.toFixed(decimales);
+        }
+        
+        // Función para actualizar los controles de decimales
+        function actualizarControlesDecimales() {
+            document.getElementById('decimalDisplay').textContent = decimalesGlobal;
+            
+            const display1 = document.querySelector('.decimal-display[data-target="solucion1"]');
+            const display2 = document.querySelector('.decimal-display[data-target="solucion2"]');
+            
+            if (display1) display1.textContent = decimalesSolucion1;
+            if (display2) display2.textContent = decimalesSolucion2;
+        }
+        
+        // Función para recalcular y mostrar soluciones con la precisión actual
+        function recalcularConPrecision() {
+            if (!ultimoResultado.a) return;
+            
+            const a = ultimoResultado.a;
+            const b = ultimoResultado.b;
+            const c = ultimoResultado.c;
+            const D = ultimoResultado.D;
             
             // Mostrar información del discriminante
             const discriminanteInfo = document.getElementById('discriminanteInfo');
-            discriminanteInfo.innerHTML = `Discriminante: D = b² - 4ac = ${b}² - 4·${a}·${c} = <strong>${D.toFixed(3)}</strong>`;
-            
-            // Ocultar ambos tipos de soluciones primero
-            document.getElementById('solucionesReales').style.display = 'none';
-            document.getElementById('solucionCompleja').style.display = 'none';
+            discriminanteInfo.innerHTML = `Discriminante: D = b² - 4ac = ${b}² - 4·${a}·${c} = <strong>${formatearNumero(D, decimalesGlobal)}</strong>`;
             
             // Determinar el tipo de soluciones según el discriminante
             if (D > 0) {
@@ -572,11 +713,12 @@ print(f"La raíz de la ecuación es x: {x:.3}")
                 const x1 = (-b + Math.sqrt(D)) / (2 * a);
                 const x2 = (-b - Math.sqrt(D)) / (2 * a);
                 
-                // Mostrar soluciones
-                document.getElementById('solucion1').textContent = x1.toFixed(3);
-                document.getElementById('solucion2').textContent = x2.toFixed(3);
+                // Mostrar soluciones con la precisión correspondiente
+                document.getElementById('solucion1').textContent = formatearNumero(x1, decimalesSolucion1);
+                document.getElementById('solucion2').textContent = formatearNumero(x2, decimalesSolucion2);
                 
                 document.getElementById('solucionesReales').style.display = 'block';
+                document.getElementById('solucionCompleja').style.display = 'none';
                 
             } else if (D === 0) {
                 // Una solución real doble
@@ -586,11 +728,12 @@ print(f"La raíz de la ecuación es x: {x:.3}")
                 // Calcular solución
                 const x = -b / (2 * a);
                 
-                // Mostrar solución
-                document.getElementById('solucion1').textContent = x.toFixed(3);
-                document.getElementById('solucion2').textContent = x.toFixed(3);
+                // Mostrar solución con la precisión correspondiente
+                document.getElementById('solucion1').textContent = formatearNumero(x, decimalesSolucion1);
+                document.getElementById('solucion2').textContent = formatearNumero(x, decimalesSolucion2);
                 
                 document.getElementById('solucionesReales').style.display = 'block';
+                document.getElementById('solucionCompleja').style.display = 'none';
                 
             } else {
                 // Soluciones complejas
@@ -601,22 +744,94 @@ print(f"La raíz de la ecuación es x: {x:.3}")
                 const parteReal = (-b) / (2 * a);
                 const parteImaginaria = Math.sqrt(-D) / (2 * a);
                 
-                // Mostrar soluciones complejas
+                // Mostrar soluciones complejas con la precisión global
                 const solucionCompleja = document.getElementById('solucionCompleja');
                 solucionCompleja.innerHTML = `
                     <p>La solución es compleja</p>
-                    <p>x₁ = ${parteReal.toFixed(3)} + ${parteImaginaria.toFixed(3)}i</p>
-                    <p>x₂ = ${parteReal.toFixed(3)} - ${parteImaginaria.toFixed(3)}i</p>
+                    <p>x₁ = ${formatearNumero(parteReal, decimalesGlobal)} + ${formatearNumero(parteImaginaria, decimalesGlobal)}i</p>
+                    <p>x₂ = ${formatearNumero(parteReal, decimalesGlobal)} - ${formatearNumero(parteImaginaria, decimalesGlobal)}i</p>
                 `;
                 solucionCompleja.style.display = 'block';
+                document.getElementById('solucionesReales').style.display = 'none';
             }
         }
+        
+        // Función para calcular las soluciones de la ecuación cuadrática
+        function calcularSoluciones() {
+            // Obtener coeficientes del formulario
+            const a = parseFloat(document.getElementById('coefA').value) || 1;
+            const b = parseFloat(document.getElementById('coefB').value) || 0;
+            const c = parseFloat(document.getElementById('coefC').value) || 0;
+            
+            // Calcular discriminante
+            const D = (b * b) - (4 * a * c);
+            
+            // Guardar resultados para recalcular con diferentes precisiones
+            ultimoResultado = { a, b, c, D };
+            
+            // Mostrar el resultado
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.classList.add('active');
+            
+            // Recalcular con la precisión actual
+            recalcularConPrecision();
+        }
+        
+        // Asignar eventos a los botones de decimales globales
+        document.getElementById('increaseDecimal').addEventListener('click', () => {
+            if (decimalesGlobal < 10) {
+                decimalesGlobal++;
+                // Sincronizar controles individuales si están iguales
+                if (decimalesSolucion1 === decimalesGlobal - 1) decimalesSolucion1 = decimalesGlobal;
+                if (decimalesSolucion2 === decimalesGlobal - 1) decimalesSolucion2 = decimalesGlobal;
+                actualizarControlesDecimales();
+                recalcularConPrecision();
+            }
+        });
+        
+        document.getElementById('decreaseDecimal').addEventListener('click', () => {
+            if (decimalesGlobal > 0) {
+                decimalesGlobal--;
+                // Sincronizar controles individuales si están iguales
+                if (decimalesSolucion1 === decimalesGlobal + 1) decimalesSolucion1 = decimalesGlobal;
+                if (decimalesSolucion2 === decimalesGlobal + 1) decimalesSolucion2 = decimalesGlobal;
+                actualizarControlesDecimales();
+                recalcularConPrecision();
+            }
+        });
+        
+        // Asignar eventos a los botones de decimales individuales (delegación de eventos)
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.decimal-btn[data-target]')) {
+                const btn = e.target.closest('.decimal-btn[data-target]');
+                const target = btn.getAttribute('data-target');
+                const action = btn.getAttribute('data-action');
+                
+                if (target === 'solucion1') {
+                    if (action === 'increase' && decimalesSolucion1 < 10) {
+                        decimalesSolucion1++;
+                    } else if (action === 'decrease' && decimalesSolucion1 > 0) {
+                        decimalesSolucion1--;
+                    }
+                } else if (target === 'solucion2') {
+                    if (action === 'increase' && decimalesSolucion2 < 10) {
+                        decimalesSolucion2++;
+                    } else if (action === 'decrease' && decimalesSolucion2 > 0) {
+                        decimalesSolucion2--;
+                    }
+                }
+                
+                actualizarControlesDecimales();
+                recalcularConPrecision();
+            }
+        });
         
         // Asignar evento al botón de calcular
         document.getElementById('calcularBtn').addEventListener('click', calcularSoluciones);
         
         // Calcular automáticamente con los valores por defecto al cargar la página
         window.addEventListener('DOMContentLoaded', () => {
+            actualizarControlesDecimales();
             calcularSoluciones();
         });
         
