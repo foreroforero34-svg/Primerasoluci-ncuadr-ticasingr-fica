@@ -946,3 +946,301 @@ print(f"La raíz de la ecuación es x: {x:.3}")
                 const verticeX = -b / (2 * a);
                 const verticeY = a * verticeX * verticeX + b * verticeX + c;
                 const corteY = c;
+                
+                puntosInteres = [
+                    { x: verticeX, y: verticeY, tipo: 'vertice', nombre: 'Vértice' },
+                    { x: 0, y: corteY, tipo: 'corte-y', nombre: 'Corte con Y' }
+                ];
+                
+                // Mostrar soluciones complejas con la precisión global
+                const solucionCompleja = document.getElementById('solucionCompleja');
+                solucionCompleja.innerHTML = `
+                    <p>La solución es compleja</p>
+                    <p>x₁ = ${formatearNumero(parteReal, decimalesGlobal)} + ${formatearNumero(parteImaginaria, decimalesGlobal)}i</p>
+                    <p>x₂ = ${formatearNumero(parteReal, decimalesGlobal)} - ${formatearNumero(parteImaginaria, decimalesGlobal)}i</p>
+                `;
+                solucionCompleja.style.display = 'block';
+                document.getElementById('solucionesReales').style.display = 'none';
+            }
+            
+            // Actualizar puntos de interés en la sección de gráfica
+            actualizarPuntosInteres();
+        }
+        
+        // Función para actualizar los puntos de interés en la interfaz
+        function actualizarPuntosInteres() {
+            const contenedor = document.getElementById('puntosInteres');
+            contenedor.innerHTML = '';
+            
+            puntosInteres.forEach(punto => {
+                const elemento = document.createElement('div');
+                elemento.className = `punto ${punto.tipo}`;
+                elemento.innerHTML = `<strong>${punto.nombre}:</strong> (${formatearNumero(punto.x, 2)}, ${formatearNumero(punto.y, 2)})`;
+                contenedor.appendChild(elemento);
+            });
+        }
+        
+        // Función para calcular las soluciones de la ecuación cuadrática
+        function calcularSoluciones() {
+            // Obtener coeficientes del formulario
+            const a = parseFloat(document.getElementById('coefA').value) || 1;
+            const b = parseFloat(document.getElementById('coefB').value) || 0;
+            const c = parseFloat(document.getElementById('coefC').value) || 0;
+            
+            // Calcular discriminante
+            const D = (b * b) - (4 * a * c);
+            
+            // Guardar resultados para recalcular con diferentes precisiones
+            ultimoResultado = { a, b, c, D };
+            
+            // Mostrar el resultado
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.classList.add('active');
+            
+            // Recalcular con la precisión actual
+            recalcularConPrecision();
+            
+            // Si estamos en la sección de gráfica, actualizarla
+            if (document.getElementById('grafica').classList.contains('active')) {
+                actualizarGrafica();
+            }
+        }
+        
+        // Función para generar datos de la parábola
+        function generarDatosParabola(a, b, c, xMin, xMax, numPuntos) {
+            const datos = [];
+            const paso = (xMax - xMin) / (numPuntos - 1);
+            
+            for (let i = 0; i < numPuntos; i++) {
+                const x = xMin + i * paso;
+                const y = a * x * x + b * x + c;
+                datos.push({ x, y });
+            }
+            
+            return datos;
+        }
+        
+        // Función para actualizar la gráfica
+        function actualizarGrafica() {
+            if (!ultimoResultado.a) return;
+            
+            const a = ultimoResultado.a;
+            const b = ultimoResultado.b;
+            const c = ultimoResultado.c;
+            
+            // Obtener valores de los controles
+            const xMin = parseFloat(document.getElementById('xMin').value) || -5;
+            const xMax = parseFloat(document.getElementById('xMax').value) || 5;
+            const yMin = parseFloat(document.getElementById('yMin').value) || -5;
+            const yMax = parseFloat(document.getElementById('yMax').value) || 10;
+            const numPuntos = parseInt(document.getElementById('puntos').value) || 100;
+            
+            // Generar datos de la parábola
+            const datos = generarDatosParabola(a, b, c, xMin, xMax, numPuntos);
+            
+            // Preparar datos para Chart.js
+            const labels = datos.map(punto => formatearNumero(punto.x, 2));
+            const valores = datos.map(punto => punto.y);
+            
+            // Configurar puntos de interés
+            const puntosDataset = puntosInteres.map(punto => ({
+                x: punto.x,
+                y: punto.y,
+                tipo: punto.tipo
+            }));
+            
+            // Obtener contexto del canvas
+            const ctx = document.getElementById('graficaParabola').getContext('2d');
+            
+            // Destruir gráfica anterior si existe
+            if (grafica) {
+                grafica.destroy();
+            }
+            
+            // Crear nueva gráfica
+            grafica = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: `y = ${a !== 1 ? a : ''}${a !== 1 ? '' : ''}x² ${b >= 0 ? '+' : ''}${b}x ${c >= 0 ? '+' : ''}${c}`,
+                            data: valores,
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Puntos de interés',
+                            data: puntosDataset.map(punto => ({
+                                x: labels[Math.round((punto.x - xMin) / (xMax - xMin) * (numPuntos - 1))],
+                                y: punto.y
+                            })),
+                            backgroundColor: puntosDataset.map(punto => {
+                                switch(punto.tipo) {
+                                    case 'raiz': return '#27ae60';
+                                    case 'vertice': return '#3498db';
+                                    case 'corte-y': return '#f39c12';
+                                    default: return '#e74c3c';
+                                }
+                            }),
+                            borderColor: puntosDataset.map(punto => {
+                                switch(punto.tipo) {
+                                    case 'raiz': return '#27ae60';
+                                    case 'vertice': return '#3498db';
+                                    case 'corte-y': return '#f39c12';
+                                    default: return '#e74c3c';
+                                }
+                            }),
+                            pointRadius: 8,
+                            pointHoverRadius: 10,
+                            showLine: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Eje X',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            min: xMin,
+                            max: xMax,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Eje Y',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            min: yMin,
+                            max: yMax,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += `(${formatearNumero(context.parsed.x, 2)}, ${formatearNumero(context.parsed.y, 2)})`;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+        
+        // Asignar eventos a los botones de decimales globales
+        document.getElementById('increaseDecimal').addEventListener('click', () => {
+            if (decimalesGlobal < 10) {
+                decimalesGlobal++;
+                // Sincronizar controles individuales si están iguales
+                if (decimalesSolucion1 === decimalesGlobal - 1) decimalesSolucion1 = decimalesGlobal;
+                if (decimalesSolucion2 === decimalesGlobal - 1) decimalesSolucion2 = decimalesGlobal;
+                actualizarControlesDecimales();
+                recalcularConPrecision();
+            }
+        });
+        
+        document.getElementById('decreaseDecimal').addEventListener('click', () => {
+            if (decimalesGlobal > 0) {
+                decimalesGlobal--;
+                // Sincronizar controles individuales si están iguales
+                if (decimalesSolucion1 === decimalesGlobal + 1) decimalesSolucion1 = decimalesGlobal;
+                if (decimalesSolucion2 === decimalesGlobal + 1) decimalesSolucion2 = decimalesGlobal;
+                actualizarControlesDecimales();
+                recalcularConPrecision();
+            }
+        });
+        
+        // Asignar eventos a los botones de decimales individuales (delegación de eventos)
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.decimal-btn[data-target]')) {
+                const btn = e.target.closest('.decimal-btn[data-target]');
+                const target = btn.getAttribute('data-target');
+                const action = btn.getAttribute('data-action');
+                
+                if (target === 'solucion1') {
+                    if (action === 'increase' && decimalesSolucion1 < 10) {
+                        decimalesSolucion1++;
+                    } else if (action === 'decrease' && decimalesSolucion1 > 0) {
+                        decimalesSolucion1--;
+                    }
+                } else if (target === 'solucion2') {
+                    if (action === 'increase' && decimalesSolucion2 < 10) {
+                        decimalesSolucion2++;
+                    } else if (action === 'decrease' && decimalesSolucion2 > 0) {
+                        decimalesSolucion2--;
+                    }
+                }
+                
+                actualizarControlesDecimales();
+                recalcularConPrecision();
+            }
+        });
+        
+        // Asignar evento al botón de calcular
+        document.getElementById('calcularBtn').addEventListener('click', calcularSoluciones);
+        
+        // Asignar evento al botón de actualizar gráfica
+        document.getElementById('actualizarGrafica').addEventListener('click', actualizarGrafica);
+        
+        // Calcular automáticamente con los valores por defecto al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            actualizarControlesDecimales();
+            calcularSoluciones();
+        });
+        
+        // Permitir calcular presionando Enter en cualquier campo
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    if (document.getElementById('calcular').classList.contains('active')) {
+                        calcularSoluciones();
+                    } else if (document.getElementById('grafica').classList.contains('active')) {
+                        actualizarGrafica();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
